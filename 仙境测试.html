@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>仙境调查员测试</title>
+  
+<script src="https://cdn.jsdelivr.net/npm/html2canvas"></script>
+  
+<style>@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Serif+SC:wght@400;600&display=swap');
+
+body {
+  font-family: 'Noto Serif SC', serif;
+  background: radial-gradient(circle at center, #1a0f1f 0%, #0a0a12 80%);
+  color: #e6e0ff;
+  text-align: center;
+  padding: 40px;
+  overflow-x: hidden;
+}
+
+/* 背景微粒（梦境感） */
+body::before {
+  content: "";
+  position: fixed;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: drift 60s linear infinite;
+  top: -50%;
+  left: -50%;
+  z-index: 0;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+@keyframes drift {
+  from { transform: translate(0,0); }
+  to { transform: translate(100px,100px); }
+}
+
+#container {
+  max-width: 720px;
+  margin: auto;
+  position: relative;
+  z-index: 1;
+  background: rgba(20, 10, 30, 0.6);
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 0 30px rgba(140, 80, 255, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+/* 标题 */
+h1 {
+  font-family: 'Cinzel', serif;
+  letter-spacing: 2px;
+  color: #d6c6ff;
+  text-shadow: 0 0 10px rgba(160, 120, 255, 0.6);
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+/* 问题文字 */
+h2 {
+  font-size: 22px;
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+
+/* 选项按钮 */
+button {
+  display: block;
+  margin: 14px auto;
+  padding: 16px 20px;
+  width: 85%;
+  border-radius: 10px;
+  border: 1px solid rgba(180,140,255,0.3);
+  background: linear-gradient(145deg, #1c1028, #120a1a);
+  color: #eae6ff;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: 12px;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: left;
+
+  background: linear-gradient(160deg, #1a1026, #0e0915);
+  border: 1px solid rgba(200,160,255,0.2);
+
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* 按钮悬浮（诡异发光） */
+button:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(145deg, #2a1740, #1a0f2a);
+  box-shadow: 0 0 12px rgba(180, 120, 255, 0.6);
+}
+
+/* 按钮点击反馈 */
+button:active {
+  transform: scale(0.97);
+}
+
+/* intro 文本 */
+.intro {
+  text-align: left;
+  line-height: 1.9;
+  font-size: 15px;
+  color: #cfc7ff;
+}
+
+/* 淡入动画 */
+.fade {
+  animation: fade 0.6s ease;
+}
+
+@keyframes fade {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* 结果页强化 */
+#container h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #f0eaff;
+  text-shadow: 0 0 12px rgba(200,160,255,0.7);
+}
+
+/* 结果文本 */
+#container p {
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 14px 0;
+  color: #ddd6ff;
+}
+
+
+.fade {
+  animation: fade 0.5s;
+}
+
+@keyframes fade {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+
+.intro {
+  text-align: left;
+  line-height: 1.8;
+}
+
+/* 开场坠落动画 */
+#intro-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, #1a0f1f, #000);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeOut 4s ease forwards;
+  animation-delay: 2.5s;
+}
+
+.fall-text {
+  font-size: 24px;
+  letter-spacing: 4px;
+  animation: fall 2.5s ease forwards;
+}
+
+@keyframes fall {
+  0% { transform: translateY(-200px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(300px); opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* 卡牌飞散 */
+.card-fly {
+  position: fixed;   /* 改这里 */
+  width: 60px;
+  height: 90px;
+  background: white;
+  border-radius: 6px;
+  pointer-events: none;
+  animation: fly 0.8s ease-out forwards;
+  z-index: 1000;     /* 防止被盖 */
+}
+
+.card-fly::after {
+  content: attr(data-suit);
+  font-size: 30px;
+  position: absolute;
+  top: 25px;
+  left: 18px;
+}
+
+/* 红色花色 */
+.card-fly[data-suit="♥"],
+.card-fly[data-suit="♦"] {
+  color: red;
+}
+
+/* 黑色花色 */
+.card-fly[data-suit="♠"],
+.card-fly[data-suit="♣"] {
+  color: black;
+}
+
+@keyframes fly {
+  to {
+    transform: translate(var(--x), var(--y)) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* ===================== */
+/* 🧠 结果卡片 UI 升级 */
+/* ===================== */
+
+.result-card {
+  position: relative;
+  padding: 30px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #1a1026, #0f0a18);
+  box-shadow: 0 0 40px rgba(160,120,255,0.25);
+  overflow: hidden;
+}
+
+.card-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top, rgba(180,140,255,0.15), transparent 70%);
+  pointer-events: none;
+}
+
+.result-card h3 {
+  font-size: 22px;
+  margin: 10px 0;
+  color: #f3eaff;
+}
+
+.divider {
+  height: 1px;
+  margin: 20px 0;
+  background: linear-gradient(to right, transparent, #a98fff, transparent);
+}
+
+.tag {
+  margin-top: 20px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* 🎴 塔罗卡牌边框 */
+.result-card {
+  position: relative;
+  padding: 40px 30px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #140a1f, #0a0612);
+  overflow: hidden;
+  
+  border: 2px solid rgba(200,160,255,0.4);
+  box-shadow: 
+    0 0 30px rgba(160,120,255,0.25),
+    inset 0 0 30px rgba(120,80,255,0.15);
+}
+
+/* 外层发光框 */
+.result-card::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 1px solid rgba(180,140,255,0.3);
+  box-shadow: 0 0 20px rgba(180,140,255,0.5);
+  pointer-events: none;
+}
+
+/* 内层细线框 */
+.result-card::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(200,180,255,0.15);
+  pointer-events: none;
+}
+
+/* 四角装饰 */
+.result-card .corner {
+  position: absolute;
+  font-size: 18px;
+  opacity: 0.6;
+}
+
+.corner.tl { top: 10px; left: 12px; }
+.corner.tr { top: 10px; right: 12px; }
+.corner.bl { bottom: 10px; left: 12px; }
+.corner.br { bottom: 10px; right: 12px; }
+
+</style>
+</head>
+
+<body>
+
+<div id="intro-overlay">
+  <div class="fall-text">你正在坠落…</div>
+</div>
+
+<div id="container" class="fade"></div>
+
+<script>
+
+let stage = "intro";
+let current = 0;
+
+let scores = { A:0, B:0, C:0, D:0 };
+
+const questions = [
+{
+text: "🌿 Q1｜你刚落地，看见一扇小门。那扇门很小，几乎只有你的半张脸那么大。而能够开启的钥匙就在桌上，旁边还有一小瓶写着「Drink Me」的液体。",
+choices: [
+{ text: "A. 没有太多犹豫，伸手拿起那瓶液体饮下。", type: "A" },
+{ text: "B. 先观察环境，确认有没有危险，这里的一切都太过异常了", type: "B" },
+{ text: "C. 先拿起钥匙进行观察，研究门的结构", type: "D" },
+{ text: "D. 你选择转身离开，这个地方显然不止这一条路，去探索别的地方", type: "C" }
+]
+},
+{
+text: "🎩 Q2｜当你设法穿过那扇门后，世界忽然变得开阔起来。你来到一片奇异的空地，一张长长的茶桌延伸进树林深处。在这里你遇见了正在开着茶会的疯帽子和三月兔，睡鼠在茶杯中打着瞌睡。他们邀请你入座，桌上的茶杯却隐约在自行移动。",
+choices: [
+{ text: "A. 带着好奇轻松坐下，顺着他们的节奏参与并享受这场茶会", type: "A" },
+{ text: "B. 一边微笑着加入对话，一边不动声色地观察这里的异常", type: "B" },
+{ text: "C. 你没有接受邀请，只是安静地保持距离, 不确定会不有什么无法退出的规则", type: "C" },
+{ text: "D. 对这种毫无逻辑的茶会感到警惕，直接打断他们，问清这里发生了什么", type: "D" }
+]
+},
+{
+text: "🐱 Q3｜茶会的气氛逐渐变得古怪而混乱，就在你分神的一瞬间，一阵轻飘飘的笑声从不远处传来。你循声望去却什么也没有看到，直到再次集中注意力时，空中只剩下一张悬浮的笑容。你无法确定它是否拥有“眼睛”，但你的直觉告诉你，它确实正在看着你。",
+choices: [
+{ text: "A. 尝试主动开口与它对话, 相信它会回应你", type: "A" },
+{ text: "B. 冷静下来，仔细观察并记录它的行为与变化", type: "B" },
+{ text: "C. 后退拉开距离，尽量避免与它产生更多接触", type: "C" },
+{ text: "D. 试图触碰或抓住他来验证是否真实存在", type: "D" }
+]
+},
+{
+text: "⏳ Q4｜那张笑脸忽隐忽现，引导着你离开了茶会。你跟随着它穿过一片逐渐变得安静的林地，并发现了一只怀表，那上面的时间停止在某一刻。你隐约觉得，这和这里的一切有关。",
+choices: [
+{ text: "A. 直接转动指针，想要看看当时间再次流动时这个世界会发生什么变化", type: "A" },
+{ text: "B. 仔细研究怀表结构, 试图从中找出它停止的原因", type: "B" },
+{ text: "C. 把怀表收起来暂时不动, 也许之后会用得上", type: "C" },
+{ text: "D. 没有犹豫直接把它丢掉，感觉不对劲", type: "D" }
+]
+},
+{
+text: "👑 Q5｜你继续前行，森林逐渐让位于一条精心修剪的小径。尽头是一座色彩鲜艳的庭院，红与白交织的纸牌士兵静静站立。你尚未弄清状况便被带到庭院中央，高处的王座上，红心皇后俯视着你。 “说出你的罪，否则…”",
+choices: [
+{ text: "A. 编造一个足以自洽的“罪名”，只为先度过眼前的局面应付过去", type: "A" },
+{ text: "B.冷静分析这场审判是否遵循某种规则，试图从中找到生路", type: "B" },
+{ text: "C. 本能地寻找逃离的路线，趁着混乱或注意力转移的瞬间脱身", type: "C" },
+{ text: "D. 抬头直视王座上的皇后，质疑审判本身", type: "D" }
+]
+}
+];
+
+function renderIntro(){
+document.getElementById("container").innerHTML = `
+<h1>🐇 仙境跑团调查员测试 </h1>
+<div class="intro">
+<p>如果你是爱丽丝…</p>
+<p>当你追逐着那只神色匆忙、不断低声念叨着“来不及了”的白兔时，脚下一空才意识到自己已经坠入了一个深不见底的兔子洞。四周的世界在缓慢旋转，书页、茶杯与奇怪的摆设从你身边漂浮而过，时间仿佛被拉长，又仿佛彻底失去了意义。</p>
+<p>不知过了多久, 在一阵轻微的失重感渐渐消散后，你才终于落地。此时已经来到了一个不属于现实的地方。</p>
+<p>当你落地时，你已经来到一个不属于现实的地方。</p>
+<p>这里的空气微甜，你无法感知到正确的时间。而微妙的…总感觉似乎有一个视线附着在你的身上。</p>
+<p>那么，你会怎么做？</p>
+</div>
+<button onclick="start()">开始测试</button>
+`;
+}
+
+function start(){
+stage = "question";
+showQuestion();
+}
+
+function showQuestion(){
+  const q = questions[current];
+
+  let html = `<h2>${q.text}</h2>`;
+
+  q.choices.forEach(c=>{
+    html += `<button onclick="handleClick(event, '${c.type}')">${c.text}</button>`;
+  });
+
+  document.getElementById("container").innerHTML = html;
+}
+
+function handleClick(e, type){
+  cardBurst(e.clientX, e.clientY);
+
+  document.getElementById("container").classList.remove("fade");
+
+  setTimeout(()=>{
+    select(type);
+    document.getElementById("container").classList.add("fade");
+  }, 200);
+}
+
+function select(type){
+  scores[type]++;
+  current++;
+
+  if(current < questions.length){
+    showQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+let result = Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b);
+
+let text = "";
+
+if(result==="A"){
+text = `🅐 冒险型调查员<br><br>
+你更倾向于直接行动、快速尝试。<br>
+你是那种在故事刚刚展开时，就已经踏入其中的人。面对未知，你很少停下来权衡利弊，而是更倾向于用行动去验证一切。对你来说，犹豫本身才是最大的风险。
+你往往会第一个触发事件、第一个接触异常、也可能是第一个改写局势的人。你的存在让剧情推进，但与此同时，也更容易暴露在危险之中。在规则扭曲理智脆弱的世界里，行动越果断往往也意味着越接近失控的边缘。
+<br><br>
+🧠 MBTI：ESTP / ENFP / ESFP`;
+}
+else if(result==="B"){
+text = `🅑 理智型调查员<br><br>
+你始终站在混乱的边缘，冷静地注视着一切。不会轻易相信眼前的现象，而是习惯从细节中寻找规律，从异常中拼凑逻辑。在他人被情绪或恐惧牵引时，你依旧能够保持思考，这让你在大多数情况下都更接近正确的判断。
+你擅长延缓风险、拆解谜题、理解规则。你或许不是第一个行动的人，但往往是那个真正“看懂局面”的人。正因如此，你也更容易触及那些被掩藏得最深的真相。你看到的，不只是表面，也是背后无法言说的结构与本质。
+在某些故事中活得最久的人未必最痛苦，也可能是看得最清楚的人，因为他们往往无法再回头。
+<br><br>
+🧠 MBTI：INTJ / INTP / ISTJ`;
+}
+else if(result==="C"){
+text = `🅒 生存型调查员<br><br>
+你对危险有着近乎本能的敏锐。你清楚地知道，这个世界上存在一些不该被触碰的东西，而远离它们本身就是一种智慧。你不会轻易让自己陷入未知，也不会为了所谓的真相而贸然付出代价。
+你更擅长在混乱中寻找出口，在局势失控前抽身离开。很多人会觉得你保守，但你明白，能够活下来本身就是一种胜利。在那些没有结局、只有代价的故事里，你往往是少数能够离开的人。
+但有时候，问题并不在于你是否愿意参与，而在于…当你已经身处其中，是否真的还有离开的选项。逃避或许能延迟结局，却未必能真正改变它。
+<br><br>
+🧠 MBTI：ISFJ / ISTP / ISFP`;
+}
+else{
+text = `🅓 求知型调查员<br><br>
+你无法抗拒未知。
+越是无法理解的事物，越会吸引你靠近。你不仅想知道发生了什么，更想知道为什么会发生。这种对真相的渴望让你不断深入、不停验证，甚至愿意亲自触碰那些他人避之不及的存在。
+你往往是最接近答案的人。你能拆解异常、重构逻辑、甚至短暂地理解那些不属于人类的规律。但代价同样清晰：你所接触的不只是知识本身，还有伴随其而来的扭曲与侵蚀。
+你凝视深渊，而深渊也在凝视你。你比任何人都更接近真相，也比任何人都更难回到原本的世界。
+<br><br>
+🧠 MBTI：INFJ / INFP / ENTP`;
+}
+
+const id = Math.floor(Math.random()*999).toString().padStart(3,"0");
+
+document.getElementById("container").innerHTML = `
+<div id="resultCard" class="result-card">
+  <div class="corner tl">♠</div>
+  <div class="corner tr">♥</div>
+  <div class="corner bl">♣</div>
+  <div class="corner br">♦</div>
+
+  <h2>🐇 Wonderland Identity</h2>
+  <h3 id="resultTitle">${getTitle(result)}</h3>
+
+  <div class="divider"></div>
+
+  <p id="resultText">${text}</p>
+
+  <div class="tag">#仙境调查员 #人格测试</div>
+</div>
+
+<button onclick="generateImage()">📸 生成结果图片</button>
+<button onclick="copyShare()">📋 复制分享文案</button>
+<button onclick="location.reload()">再测一次</button>
+`;
+}
+
+const suits = ["♠","♥","♣","♦"];
+
+function cardBurst(x, y){
+  for(let i=0;i<8;i++){
+    let card = document.createElement("div");
+    card.className = "card-fly";
+
+    // 🎲 随机花色
+    let suit = suits[Math.floor(Math.random()*suits.length)];
+    card.setAttribute("data-suit", suit);
+
+    let angle = Math.random()*360;
+    let distance = 200 + Math.random()*100;
+
+    let dx = Math.cos(angle)*distance + "px";
+    let dy = Math.sin(angle)*distance + "px";
+
+    card.style.left = x + "px";
+    card.style.top = y + "px";
+    card.style.setProperty("--x", dx);
+    card.style.setProperty("--y", dy);
+
+    document.body.appendChild(card);
+
+    setTimeout(()=>card.remove(),800);
+  }
+}
+
+function generateImage(){
+  const card = document.getElementById("resultCard");
+
+  html2canvas(card, {
+    backgroundColor: "#0a0612", // 深色背景
+    scale: 2 // 高清
+  }).then(canvas=>{
+    let link = document.createElement("a");
+    link.download = "仙境调查员结果.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+
+function getTitle(result){
+  if(result==="A") return "冒险型调查员";
+  if(result==="B") return "理智型调查员";
+  if(result==="C") return "生存型调查员";
+  if(result==="D") return "求知型调查员";
+  return "求知型调查员";
+}
+
+function copyShare(){
+  const title = document.getElementById("resultTitle").innerText;
+  const desc = document.getElementById("resultText").innerText;
+
+  const shareText = `🐇 我刚做了一个超诡异的心理测试…
+
+结果是：${title}
+
+${desc.slice(0,80)}...
+
+👇你也可以来测
+（真的有点上头）
+
+#心理测试 #爱丽丝梦游仙境 #TRPG`;
+
+  navigator.clipboard.writeText(shareText).then(()=>{
+    alert("已复制分享文案！");
+  });
+}
+
+renderIntro();
+
+</script>
+
+</body>
+</html>
